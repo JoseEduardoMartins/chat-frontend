@@ -2,18 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground: #ffffff;
-  --background: #262626;
+html,
+body {
+  height: 100%;
 }
 
 body {
-  color: rgb(var(--foreground));
-  background: var(--background);
+  @apply bg-ink text-fg antialiased;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+:focus-visible {
+  outline: 2px solid theme("colors.private.DEFAULT");
+  outline-offset: 2px;
+}
+
+::selection {
+  @apply bg-private-deep text-fg;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: theme("colors.line") transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
+}
+
+/* react-toastify no tema do app */
+:root {
+  --toastify-color-dark: theme("colors.raised");
+  --toastify-font-family: var(--font-onest);
 }

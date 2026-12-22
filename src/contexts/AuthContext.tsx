@@ -1,22 +1,25 @@
 "use client";
 
-import { http } from "@/config/http";
+import { TOKEN_COOKIE, getToken } from "@/config/http";
 import {
-  User,
-  signInRequest,
+  ConfirmSignUpType,
   SignInType,
-  signUpRequest,
   SignUpType,
+  User,
   confirmSignUpRequest,
-  recoverUserImformation,
+  meRequest,
+  signInRequest,
+  signUpRequest,
 } from "@/services/auth";
 import { useRouter } from "next/navigation";
-import { destroyCookie, setCookie, parseCookies } from "nookies";
-import { ReactNode, createContext, useEffect, useState } from "react";
-
-type ConfirmSignUpType = {
-  securityCode: string;
-};
+import { destroyCookie, setCookie } from "nookies";
+import {
+  ReactNode,
+  createContext,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 type AuthContextType = {
   user: User | null;
@@ -25,90 +28,70 @@ type AuthContextType = {
   signIn: (data: SignInType) => Promise<void>;
   signUp: (data: SignUpType) => Promise<void>;
   confirmSignUp: (data: ConfirmSignUpType) => Promise<void>;
-  signOut: () => Promise<void>;
-};
-
-type AuthProviderType = {
-  children: ReactNode;
+  signOut: () => void;
 };
 
 export const AuthContext = createContext({} as AuthContextType);
 
-export function AuthProvider({ children }: AuthProviderType) {
+const saveToken = (token: string) =>
+  setCookie(undefined, TOKEN_COOKIE, token, {
+    maxAge: 60 * 60 * 24 * 7, // igual à validade do JWT
+    path: "/",
+    sameSite: "lax",
+  });
+
+export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  const isAuthenticated = !!user;
+  const [loading, setLoading] = useState(true);
 
   async function signIn(data: SignInType) {
     const { user, token } = await signInRequest(data);
-
+    saveToken(token);
     setUser(user);
-
-    setCookie(undefined, "chat.token", token, {
-      maxAge: 60 * 60 * 1, //1 hour
-    });
-
-    http.defaults.headers.token = token;
   }
 
   async function signUp(data: SignUpType) {
-    const { id } = await signUpRequest(data);
-
-    setUser({ id, ...data });
+    await signUpRequest(data);
   }
 
   async function confirmSignUp(data: ConfirmSignUpType) {
-    if (user?.email)
-      await confirmSignUpRequest({
-        email: user.email,
-        securityCode: data.securityCode,
-      });
+    await confirmSignUpRequest(data);
+  }
 
+  const signOut = useCallback(() => {
+    destroyCookie(undefined, TOKEN_COOKIE, { path: "/" });
     setUser(null);
-  }
-
-  async function signOut() {
-    destroyCookie(undefined, "chat.token");
-    setUser(null);
-    router.push("/sign-in");
-  }
-
-  async function loadStoragedData() {
-    const { "chat.token": token } = parseCookies();
-
-    if (!token) {
-      setLoading(false);
-      router.push("/sign-in");
-      return;
-    }
-
-    const { user: renewedUser, token: renewedToken } =
-      await recoverUserImformation();
-
-    setUser(renewedUser);
-
-    setCookie(undefined, "chat.token", renewedToken, {
-      maxAge: 60 * 60 * 1, //1 hour
-    });
-
-    http.defaults.headers.token = token;
-
-    router.push("/chat");
-  }
+    router.replace("/sign-in");
+  }, [router]);
 
   useEffect(() => {
-    loadStoragedData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    async function restoreSession() {
+      if (!getToken()) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const { user, token } = await meRequest();
+        saveToken(token);
+        setUser(user);
+      } catch {
+        destroyCookie(undefined, TOKEN_COOKIE, { path: "/" });
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    restoreSession();
   }, []);
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        isAuthenticated,
+        isAuthenticated: !!user,
         loading,
         signIn,
         signUp,

@@ -1,10 +1,9 @@
-export type LabelType = { value: string; required?: boolean };
+export type LabelType = { value: string; htmlFor?: string; required?: boolean };
 
-export const Label = ({ value, required }: LabelType) => {
+export const Label = ({ value, htmlFor }: LabelType) => {
   return (
-    <label className="text-white">
+    <label htmlFor={htmlFor} className="text-sm text-muted">
       {value}
-      {required && "*"}
     </label>
   );
 };

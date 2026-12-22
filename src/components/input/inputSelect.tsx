@@ -34,8 +34,9 @@ export const InputSelect = ({
   return (
     <div className="flex items-center relative  w-full">
       <select
+        id={name}
         className={
-          "block appearance-none w-full bg-white rounded-lg border border-gray-500/[.32] hover:border-gray-800 hover:border-1 text-body1 text-regular text-ellipsis outline-0.5 shadow-outline outline-primary-700 focus:text-gray-800 overflow-hidden disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:text-font-color-disabled" +
+          "block appearance-none w-full bg-white rounded-lg border border-gray-500/[.32] hover:border-gray-800 hover:border-1 text-body1 text-regular text-ellipsis outline-none placeholder:text-muted/60.5 shadow-outline outline-primary-700 focus:text-gray-800 overflow-hidden disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:text-font-color-disabled" +
           sizeClass[size]
         }
         {...register(name, {

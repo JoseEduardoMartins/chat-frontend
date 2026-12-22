@@ -27,13 +27,14 @@ export const InputDate = ({
         items-center
         rounded-lg
         border
-        border-zinc-600
-        text-white
+        border-line bg-panel focus-within:border-private
+        text-fg
         ${sizeClass[size]}  
       `}
     >
       <input
-        className="w-full border-0 bg-transparent outline-0"
+        id={name}
+        className="w-full border-0 bg-transparent outline-none focus-visible:outline-none placeholder:text-muted/60"
         type="date"
         {...register(name, {
           required,

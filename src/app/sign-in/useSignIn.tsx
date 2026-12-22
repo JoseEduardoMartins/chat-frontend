@@ -1,5 +1,4 @@
-import axios from "axios";
-
+import { errorMessages } from "@/config/http";
 import { AuthContext } from "@/contexts/AuthContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -8,8 +7,6 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { signInSchema } from "./schemas";
 import { SignInType } from "./types";
-import { HttpError } from "@/config/http";
-import { delay } from "@/utils/delay-utils";
 
 export const useSignIn = () => {
   const router = useRouter();
@@ -22,29 +19,13 @@ export const useSignIn = () => {
   const handleSubmit = async (data: SignInType) => {
     try {
       await signIn(data);
-
-      toast("Autenticando usuario", {
-        type: "success",
-      });
-
-      await delay(5000);
-
-      router.push("/chat");
+      router.replace("/chat");
     } catch (error) {
-      if (!axios.isAxiosError(error)) return;
-
-      const { response } = error as HttpError;
-
-      response?.data.message.map((errorMessage) =>
-        toast(errorMessage, {
-          type: "error",
-        })
+      errorMessages(error).forEach((message) =>
+        toast(message, { type: "error" })
       );
     }
   };
 
-  return {
-    methods,
-    handleSubmit,
-  };
+  return { methods, handleSubmit };
 };

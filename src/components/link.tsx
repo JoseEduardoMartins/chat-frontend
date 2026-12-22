@@ -5,7 +5,7 @@ export type LinkType = { href: string; children: ReactNode };
 
 export const Link = ({ href, children }: LinkType) => (
   <LinkNext
-    className="font-bold text-emerald-500 hover:cursor-pointer hover:underline"
+    className="font-semibold text-private hover:underline underline-offset-2"
     href={href}
   >
     {children}

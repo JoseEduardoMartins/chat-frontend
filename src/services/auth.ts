@@ -3,9 +3,7 @@ import { http } from "../config/http";
 export type User = {
   id: number;
   name: string;
-  phone: string;
   email: string;
-  password: string;
 };
 
 export type SignInType = {
@@ -13,18 +11,16 @@ export type SignInType = {
   password: string;
 };
 
-type SignInResponseType = {
+type SessionResponse = {
   token: string;
   user: User;
 };
 
 export const signInRequest = async (
   body: SignInType
-): Promise<SignInResponseType> => {
-  const { data } = await http.post(`/auth/sign-in/`, body);
-  const { token, user } = data;
-
-  return { token, user };
+): Promise<SessionResponse> => {
+  const { data } = await http.post(`/auth/sign-in`, body);
+  return data;
 };
 
 export type SignUpType = {
@@ -34,14 +30,10 @@ export type SignUpType = {
   password: string;
 };
 
-type SignUpResponseType = {
-  id: number;
-};
-
 export const signUpRequest = async (
   body: SignUpType
-): Promise<SignUpResponseType> => {
-  const { data } = await http.post(`/auth/sign-up/`, body);
+): Promise<{ id: number }> => {
+  const { data } = await http.post(`/auth/sign-up`, body);
   return data;
 };
 
@@ -53,17 +45,10 @@ export type ConfirmSignUpType = {
 export const confirmSignUpRequest = async (
   body: ConfirmSignUpType
 ): Promise<void> => {
-  await http.post(`/auth/confirm-sign-up/`, body);
+  await http.post(`/auth/confirm-sign-up`, body);
 };
 
-export type RecoverUserImformationType = {
-  token: string;
-  user: User;
+export const meRequest = async (): Promise<SessionResponse> => {
+  const { data } = await http.get(`/auth/me`);
+  return data;
 };
-
-export const recoverUserImformation =
-  async (): Promise<RecoverUserImformationType> => {
-    const { data } = await http.get(`/auth/recover-user-imformation/`);
-
-    return data;
-  };
