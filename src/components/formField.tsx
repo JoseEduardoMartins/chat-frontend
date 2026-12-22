@@ -42,7 +42,7 @@ export const FormField = ({
 }: FormFieldType) => (
   <div className="w-full relative">
     <div className="w-full flex flex-col">
-      <Label value={label} required={required} />
+      <Label value={label} htmlFor={name} required={required} />
       {type === "date" && (
         <InputDate name={name} required={required} size={size} />
       )}

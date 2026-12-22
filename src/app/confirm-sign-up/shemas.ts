@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 export const confirmSignUpSchema = z.object({
+  email: z
+    .string({ message: "Informe o e-mail do cadastro" })
+    .email({ message: "E-mail inválido" }),
   securityCode: z
-    .string({
-      message: "Campo de preenchimento obrigatório",
-    })
-    .min(6, "Campo precisa de no minimo 6 caracter")
-    .max(6, "Campo pode ter no maximo 6 caracteres"),
+    .string({ message: "Informe o código" })
+    .regex(/^\d{6}$/, "O código tem 6 números"),
 });

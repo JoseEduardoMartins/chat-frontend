@@ -2,32 +2,30 @@ import { ReactNode } from "react";
 
 export type ButtonType = {
   type?: "submit" | "button";
+  variant?: "primary" | "ghost";
+  disabled?: boolean;
   onClick?: () => void;
   children: ReactNode;
 };
 
-export const Button = ({ type = "submit", onClick, children }: ButtonType) => {
+const variants = {
+  primary: "bg-private-deep hover:bg-private-deep/80 text-fg",
+  ghost: "bg-transparent hover:bg-raised text-muted hover:text-fg",
+};
+
+export const Button = ({
+  type = "submit",
+  variant = "primary",
+  disabled,
+  onClick,
+  children,
+}: ButtonType) => {
   return (
     <button
       type={type}
       onClick={onClick}
-      className="
-        flex
-        justify-center
-        items-center
-        gap-2
-        px-5
-        py-3
-        max-h-12
-        border
-        border-transparent
-        rounded-lg
-        bg-emerald-500
-        hover:bg-emerald-400
-        font-bold
-        text-white
-        text-button-lg
-      "
+      disabled={disabled}
+      className={`flex justify-center items-center gap-2 px-4 py-2.5 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]}`}
     >
       {children}
     </button>

@@ -35,18 +35,19 @@ export const InputText = ({
         items-center
         rounded-lg
         border
-        border-zinc-600
-        text-white
+        border-line bg-panel focus-within:border-private
+        text-fg
         ${sizeClass[size]}  
       `}
     >
       {props.firstIcon && (
-        <div className="flex text-gray-600">
+        <div className="flex text-muted">
           <props.firstIcon className="cursor-pointer size-6" />
         </div>
       )}
       <input
-        className="w-full border-0 bg-transparent outline-0"
+        id={name}
+        className="w-full border-0 bg-transparent outline-none focus-visible:outline-none placeholder:text-muted/60"
         type={type}
         placeholder={placeholder}
         {...register(name, {
@@ -54,7 +55,7 @@ export const InputText = ({
         })}
       />
       {props.lastIcon && (
-        <div className="flex text-gray-600">
+        <div className="flex text-muted">
           <props.lastIcon className="cursor-pointer size-6" />
         </div>
       )}

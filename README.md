@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# chat-frontend
 
-## Getting Started
+Interface do Chat: salas públicas e conversas privadas 1:1 em tempo real.
+Next.js 14 (App Router), Tailwind e Socket.IO. A API está em `chat-backend`.
 
-First, run the development server:
+## Como rodar
+
+Com o backend no ar em `http://localhost:3005`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local    # NEXT_PUBLIC_API_URL
+npm install
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## O que tem
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Cadastro, confirmação por código e login.** Sem SMTP no backend, o código
+  aparece no log da API.
+- **Conversas:** lista com a última mensagem, contador de não lidas e quem está
+  digitando, ordenada pela atividade mais recente.
+- **Salas públicas:** diretório com busca, criar sala, ver a sala sem entrar
+  (as mensagens chegam ao vivo), entrar e sair.
+- **Conversa privada:** busca de pessoas por nome ou e-mail; presença
+  online/offline.
+- **Mensagens:** tempo real, separadas por dia e agrupadas por autor,
+  carregamento das antigas ao rolar para cima, editar e apagar as próprias.
+- No celular, um painel por vez (lista ou conversa).
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+A cor indica o tipo de conversa: âmbar e `#` para sala pública, verde-azulado
+para o privado e para as suas mensagens.
 
-## Learn More
+## Estrutura
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `src/contexts/ChatContext.tsx`: socket, estado das conversas e ações (envio
+  por REST, recebimento pelo socket, ressincronização ao reconectar).
+- `src/contexts/chatReducer.ts`: estado puro (mensagens deduplicadas por id,
+  não lidas, digitando, presença).
+- `src/components/chat/*`: barra lateral, diretório de salas, diálogos e a tela
+  da conversa.

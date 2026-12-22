@@ -37,33 +37,31 @@ export const InputPassword = ({
         items-center
         rounded-lg
         border
-        border-zinc-600
-        text-white
+        border-line bg-panel focus-within:border-private
+        text-fg
         ${sizeClass[size]}  
       `}
     >
       <input
-        className="w-full border-0 bg-transparent outline-0"
+        id={name}
+        className="w-full border-0 bg-transparent outline-none focus-visible:outline-none placeholder:text-muted/60"
         type={isVisiblePassword ? "text" : "password"}
         {...register(name, {
           required,
         })}
       />
-      {isVisiblePassword ? (
-        <div className="flex text-gray-600">
-          <FaEye
-            className="cursor-pointer size-6"
-            onClick={() => handleInputType()}
-          />
-        </div>
-      ) : (
-        <div className="flex text-gray-600">
-          <FaEyeSlash
-            className="cursor-pointer size-6"
-            onClick={() => handleInputType()}
-          />
-        </div>
-      )}
+      <button
+        type="button"
+        className="flex text-muted hover:text-fg"
+        onClick={handleInputType}
+        aria-label={isVisiblePassword ? "Esconder senha" : "Mostrar senha"}
+      >
+        {isVisiblePassword ? (
+          <FaEye className="size-5" />
+        ) : (
+          <FaEyeSlash className="size-5" />
+        )}
+      </button>
     </div>
   );
 };

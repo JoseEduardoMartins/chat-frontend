@@ -1,50 +1,37 @@
-import axios from "axios";
-
+import { errorMessages } from "@/config/http";
 import { AuthContext } from "@/contexts/AuthContext";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useContext } from "react";
 import { useForm } from "react-hook-form";
-import { ConfirmSignUpType } from "./types";
-import { confirmSignUpSchema } from "./shemas";
 import { toast } from "react-toastify";
-import { delay } from "@/utils/delay-utils";
-import { useRouter } from "next/navigation";
-import { HttpError } from "@/config/http";
+import { confirmSignUpSchema } from "./shemas";
+import { ConfirmSignUpType } from "./types";
 
 export const useConfirmSignUp = () => {
   const router = useRouter();
+  const email = useSearchParams().get("email") ?? "";
   const { confirmSignUp } = useContext(AuthContext);
 
   const methods = useForm<ConfirmSignUpType>({
     resolver: zodResolver(confirmSignUpSchema),
+    defaultValues: { email },
   });
 
   const handleSubmit = async (data: ConfirmSignUpType) => {
     try {
-      await confirmSignUp(data);
-
-      toast("Verificando codigo", {
-        type: "success",
+      await confirmSignUp({
+        email: data.email,
+        securityCode: data.securityCode.trim(),
       });
-
-      await delay(5000);
-
+      toast("E-mail confirmado. Agora é só entrar.", { type: "success" });
       router.push("/sign-in");
     } catch (error) {
-      if (!axios.isAxiosError(error)) return;
-
-      const { response } = error as HttpError;
-
-      response?.data.message.map((errorMessage) =>
-        toast(errorMessage, {
-          type: "error",
-        })
+      errorMessages(error).forEach((message) =>
+        toast(message, { type: "error" })
       );
     }
   };
 
-  return {
-    methods,
-    handleSubmit,
-  };
+  return { methods, handleSubmit, email };
 };

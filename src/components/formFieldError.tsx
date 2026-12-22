@@ -11,13 +11,13 @@ export const FormFieldError = ({ name }: FormFieldErrorType) => {
   return (
     <>
       {errors[name] && (
-        <div className="flex flex-row items-center m-2 ml-0 space-x-1 text-red-600">
+        <div className="flex flex-row items-center m-2 ml-0 space-x-1 text-danger text-sm">
           <IoIosWarning />
           <div
             className="break-inside-avoid font-body text-caption font-regular  flex flex-col items-start mt-1"
             role="alert"
           >
-            {errors[name].message}
+            {String(errors[name]?.message ?? "")}
           </div>
         </div>
       )}
