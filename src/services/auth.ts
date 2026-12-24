@@ -52,3 +52,23 @@ export const meRequest = async (): Promise<SessionResponse> => {
   const { data } = await http.get(`/auth/me`);
   return data;
 };
+
+export const resendCodeRequest = async (email: string): Promise<void> => {
+  await http.post(`/auth/resend-code`, { email });
+};
+
+export const forgotPasswordRequest = async (email: string): Promise<void> => {
+  await http.post(`/auth/forgot-password`, { email });
+};
+
+export type ResetPasswordType = {
+  email: string;
+  securityCode: string;
+  password: string;
+};
+
+export const resetPasswordRequest = async (
+  body: ResetPasswordType
+): Promise<void> => {
+  await http.post(`/auth/reset-password`, body);
+};

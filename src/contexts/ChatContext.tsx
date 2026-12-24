@@ -16,7 +16,7 @@ import {
 } from "react";
 import { toast } from "react-toastify";
 import { io, Socket } from "socket.io-client";
-import { AuthContext } from "./AuthContext";
+import { AuthContext, SESSION_EXPIRED } from "./AuthContext";
 import { chatReducer, ChatState, initialChatState } from "./chatReducer";
 
 type ChatContextType = ChatState & {
@@ -117,7 +117,7 @@ export function ChatProvider({ me, children }: { me: User; children: ReactNode }
     );
 
     socket.on("auth:error", () => {
-      toast("Sua sessão expirou. Entre novamente.", { type: "info" });
+      toast(SESSION_EXPIRED, { type: "info", toastId: SESSION_EXPIRED });
       signOut();
     });
 

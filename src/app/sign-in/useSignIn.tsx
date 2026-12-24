@@ -1,4 +1,4 @@
-import { errorMessages } from "@/config/http";
+import { errorCode, toastErrors } from "@/config/http";
 import { AuthContext } from "@/contexts/AuthContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -21,9 +21,14 @@ export const useSignIn = () => {
       await signIn(data);
       router.replace("/chat");
     } catch (error) {
-      errorMessages(error).forEach((message) =>
-        toast(message, { type: "error" })
-      );
+      if (errorCode(error) === "EMAIL_NOT_VERIFIED") {
+        toast("Falta confirmar seu e-mail. Digite o código que enviamos.", {
+          type: "info",
+        });
+        router.push(`/confirm-sign-up?email=${encodeURIComponent(data.email)}`);
+        return;
+      }
+      toastErrors(error);
     }
   };
 
