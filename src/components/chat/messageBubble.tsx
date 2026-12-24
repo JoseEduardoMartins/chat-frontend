@@ -1,7 +1,8 @@
 "use client";
 
 import { Message } from "@/services/chat";
-import { KeyboardEvent, useState } from "react";
+import { Fragment, KeyboardEvent, useState } from "react";
+import { ConfirmDialog } from "./confirmDialog";
 
 type MessageBubbleType = {
   message: Message;
@@ -23,6 +24,7 @@ export const MessageBubble = ({
   onDelete,
 }: MessageBubbleType) => {
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [draft, setDraft] = useState(message.content ?? "");
   const deleted = Boolean(message.deletedAt);
 
@@ -43,10 +45,6 @@ export const MessageBubble = ({
     }
   };
 
-  const remove = () => {
-    if (window.confirm("Apagar esta mensagem para todos?")) onDelete(message);
-  };
-
   return (
     <div
       className={`group flex flex-col ${mine ? "items-end" : "items-start"} ${
@@ -59,7 +57,9 @@ export const MessageBubble = ({
         </span>
       )}
 
-      <div className={`flex max-w-[85%] items-center gap-2 sm:max-w-[70%] ${mine ? "flex-row-reverse" : ""}`}>
+      <div
+        className={`flex max-w-[85%] items-center gap-2 sm:max-w-[70%] ${mine ? "flex-row-reverse" : ""}`}
+      >
         <div
           className={`min-w-0 rounded-2xl px-3.5 py-2 ${
             deleted
@@ -83,11 +83,19 @@ export const MessageBubble = ({
             />
           ) : (
             <p className="whitespace-pre-wrap break-words leading-6">
-              {deleted ? "Mensagem apagada" : message.content}
+              {deleted ? (
+                "Mensagem apagada"
+              ) : (
+                <Linkified text={message.content ?? ""} />
+              )}
             </p>
           )}
-          <p className={`mt-0.5 text-right text-[11px] leading-4 ${mine && !deleted ? "text-fg/60" : "text-muted"}`}>
-            {editing ? "Enter salva, Esc cancela" : (
+          <p
+            className={`mt-0.5 text-right text-[11px] leading-4 ${mine && !deleted ? "text-fg/60" : "text-muted"}`}
+          >
+            {editing ? (
+              "Enter salva, Esc cancela"
+            ) : (
               <>
                 {message.editedAt && !deleted && "editada "}
                 <time dateTime={message.createdAt}>{time}</time>
@@ -107,7 +115,7 @@ export const MessageBubble = ({
             </button>
             <button
               type="button"
-              onClick={remove}
+              onClick={() => setConfirmingDelete(true)}
               className="rounded-md px-1.5 py-0.5 text-xs text-muted hover:bg-raised hover:text-danger"
             >
               Apagar
@@ -115,6 +123,40 @@ export const MessageBubble = ({
           </span>
         )}
       </div>
+
+      {confirmingDelete && (
+        <ConfirmDialog
+          open={confirmingDelete}
+          title="Apagar mensagem?"
+          description="Ela some para todos da conversa e fica só o aviso de mensagem apagada."
+          confirmLabel="Apagar"
+          onConfirm={() => onDelete(message)}
+          onClose={() => setConfirmingDelete(false)}
+        />
+      )}
     </div>
   );
 };
+
+const URL_PATTERN = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g;
+
+/** Transforma http(s)://… em link, abrindo em outra aba. */
+const Linkified = ({ text }: { text: string }) => (
+  <>
+    {text.split(URL_PATTERN).map((part, index) =>
+      index % 2 === 1 ? (
+        <a
+          key={index}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="underline underline-offset-2 break-all hover:text-public"
+        >
+          {part}
+        </a>
+      ) : (
+        <Fragment key={index}>{part}</Fragment>
+      ),
+    )}
+  </>
+);
