@@ -30,7 +30,12 @@ npm run dev                   # http://localhost:3000
 - **Conversa privada:** busca de pessoas por nome ou e-mail; presença
   online/offline.
 - **Mensagens:** tempo real, separadas por dia e agrupadas por autor,
-  carregamento das antigas ao rolar para cima, editar e apagar as próprias.
+  carregamento das antigas ao rolar para cima, editar e apagar as próprias
+  (com confirmação), links clicáveis e aviso de "mensagens novas" quando você
+  está lendo o histórico.
+- **Participantes da sala:** quem está e quem está online, com atalho para o
+  privado.
+- O título da aba mostra quantas mensagens não lidas você tem.
 - No celular, um painel por vez (lista ou conversa).
 
 A cor indica o tipo de conversa: âmbar e `#` para sala pública, verde-azulado

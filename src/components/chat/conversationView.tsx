@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { IoArrowBack } from "react-icons/io5";
 import { Avatar } from "./avatar";
 import { Composer } from "./composer";
+import { ConfirmDialog } from "./confirmDialog";
+import { MembersDialog } from "./membersDialog";
 import { MessageList } from "./messageList";
 
 const typingText = (names: string[]) => {
@@ -34,6 +36,7 @@ export const ConversationView = ({ id }: { id: number }) => {
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [joining, setJoining] = useState(false);
+  const [dialog, setDialog] = useState<"members" | "leave" | null>(null);
 
   // O item da lista é atualizado ao vivo; o detalhe completa o que falta.
   const listed = conversations.find((c) => c.id === id);
@@ -78,7 +81,11 @@ export const ConversationView = ({ id }: { id: number }) => {
     );
 
   if (!conversation)
-    return <EmptyPane><p className="text-sm text-muted">Carregando…</p></EmptyPane>;
+    return (
+      <EmptyPane>
+        <p className="text-sm text-muted">Carregando…</p>
+      </EmptyPane>
+    );
 
   const isPublic = conversation.type === "public";
   const other = conversation.otherUser;
@@ -92,17 +99,19 @@ export const ConversationView = ({ id }: { id: number }) => {
     setJoining(false);
   };
 
-  const leave = () => {
-    if (window.confirm(`Sair da sala ${conversation.name}?`)) chat.leaveRoom(id);
+  // Busca de novo ao abrir: entradas e saídas mudam a lista a qualquer hora.
+  const openMembers = () => {
+    setDialog("members");
+    chatApi
+      .detail(id)
+      .then(setDetail)
+      .catch(() => undefined);
   };
 
-  const subtitle = isPublic
-    ? `${conversation.memberCount} ${conversation.memberCount === 1 ? "pessoa" : "pessoas"}${
-        conversation.description ? ` — ${conversation.description}` : ""
-      }`
-    : other && online[other.id]
-      ? "online"
-      : "offline";
+  const people = `${conversation.memberCount} ${
+    conversation.memberCount === 1 ? "pessoa" : "pessoas"
+  }`;
+  const presence = other && online[other.id] ? "online" : "offline";
 
   return (
     <section className="flex h-full min-w-0 flex-col">
@@ -121,14 +130,29 @@ export const ConversationView = ({ id }: { id: number }) => {
         />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-semibold">{conversation.name}</h1>
-          <p className={`truncate text-sm ${subtitle === "online" ? "text-private" : "text-muted"}`}>
-            {subtitle}
-          </p>
+          {isPublic ? (
+            <p className="truncate text-sm text-muted">
+              <button
+                type="button"
+                onClick={openMembers}
+                className="font-medium text-public hover:underline underline-offset-2"
+              >
+                {people}
+              </button>
+              {conversation.description && ` — ${conversation.description}`}
+            </p>
+          ) : (
+            <p
+              className={`truncate text-sm ${presence === "online" ? "text-private" : "text-muted"}`}
+            >
+              {presence}
+            </p>
+          )}
         </div>
         {isPublic && isMember && (
           <button
             type="button"
-            onClick={leave}
+            onClick={() => setDialog("leave")}
             className="shrink-0 rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-raised hover:text-fg"
           >
             Sair da sala
@@ -201,6 +225,24 @@ export const ConversationView = ({ id }: { id: number }) => {
           )}
         </div>
       </footer>
+
+      {isPublic && (
+        <>
+          <MembersDialog
+            open={dialog === "members"}
+            onClose={() => setDialog(null)}
+            detail={detail}
+          />
+          <ConfirmDialog
+            open={dialog === "leave"}
+            title={`Sair de #${conversation.name}?`}
+            description="Você para de receber as mensagens da sala. Dá para voltar quando quiser pelo diretório de salas."
+            confirmLabel="Sair da sala"
+            onConfirm={() => chat.leaveRoom(id)}
+            onClose={() => setDialog(null)}
+          />
+        </>
+      )}
     </section>
   );
 };

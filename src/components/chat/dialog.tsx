@@ -20,7 +20,9 @@ export const Dialog = ({ open, title, onClose, children }: DialogType) => {
     if (open && !dialog.open) {
       dialog.showModal();
       // showModal foca o primeiro botão (fechar); o campo é mais útil.
-      dialog.querySelector<HTMLElement>("input, textarea")?.focus();
+      dialog
+        .querySelector<HTMLElement>("input, textarea, [data-autofocus]")
+        ?.focus();
     }
     if (!open && dialog.open) dialog.close();
   }, [open]);

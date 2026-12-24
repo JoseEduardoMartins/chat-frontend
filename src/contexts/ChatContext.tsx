@@ -193,6 +193,15 @@ export function ChatProvider({ me, children }: { me: User; children: ReactNode }
     };
   }, [me.id, refresh, loadMessages, markRead, signOut]);
 
+  // Não lidas no título da aba, para quem está em outra aba.
+  const unreadTotal = state.conversations.reduce((sum, c) => sum + c.unreadCount, 0);
+  useEffect(() => {
+    document.title = unreadTotal ? `(${unreadTotal}) Chat` : "Chat";
+    return () => {
+      document.title = "Chat";
+    };
+  }, [unreadTotal]);
+
   // ------------------------------------------------------------------ ações
   // Estáveis entre renderizações (só usam dispatch e refs), para servirem de
   // dependência de efeitos sem disparar de novo a cada mensagem.
