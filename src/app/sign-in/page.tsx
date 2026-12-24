@@ -25,7 +25,12 @@ const SignIn = () => {
           placeholder="nome@email.com"
           required
         />
-        <FormField label="Senha" name="password" type="password" required />
+        <div className="flex flex-col gap-2">
+          <FormField label="Senha" name="password" type="password" required />
+          <span className="self-end text-sm">
+            <Link href="/forgot-password">Esqueci minha senha</Link>
+          </span>
+        </div>
         <Button disabled={isSubmitting}>
           {isSubmitting ? "Entrando…" : "Entrar"}
         </Button>

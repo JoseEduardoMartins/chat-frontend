@@ -1,6 +1,14 @@
 "use client";
 
-import { AuthShell, Button, Form, FormField, Link } from "@/components";
+import {
+  AuthShell,
+  Button,
+  Form,
+  FormField,
+  Link,
+  ResendCodeButton,
+} from "@/components";
+import { resendCodeRequest } from "@/services/auth";
 import { Suspense } from "react";
 import { useConfirmSignUp } from "./useConfirmSignUp";
 
@@ -15,10 +23,10 @@ const ConfirmSignUpForm = () => {
         email ? (
           <>
             Digite o código de 6 dígitos enviado para{" "}
-            <strong className="text-fg">{email}</strong>.
+            <strong className="text-fg">{email}</strong>. Ele vale 15 minutos.
           </>
         ) : (
-          "Digite o e-mail do cadastro e o código de 6 dígitos que você recebeu."
+          "Digite o e-mail do cadastro e o código de 6 dígitos que você recebeu. Ele vale 15 minutos."
         )
       }
       footer={
@@ -41,6 +49,14 @@ const ConfirmSignUpForm = () => {
         <Button disabled={isSubmitting}>
           {isSubmitting ? "Confirmando…" : "Confirmar"}
         </Button>
+        <span className="text-center">
+          <ResendCodeButton
+            onResend={async () => {
+              if (!(await methods.trigger("email"))) return false;
+              await resendCodeRequest(methods.getValues("email"));
+            }}
+          />
+        </span>
       </Form>
     </AuthShell>
   );
