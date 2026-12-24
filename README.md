@@ -16,7 +16,13 @@ npm run dev                   # http://localhost:3000
 ## O que tem
 
 - **Cadastro, confirmação por código e login.** Sem SMTP no backend, o código
-  aparece no log da API.
+  aparece no log da API. O código vale 15 minutos e pode ser reenviado (uma vez
+  por minuto); quem tenta entrar sem ter confirmado vai direto para a
+  confirmação.
+- **Esqueci minha senha:** código por e-mail e senha nova em `/forgot-password`
+  e `/reset-password`.
+- **Sessão expirada:** qualquer 401 fora do login avisa e volta para a tela de
+  entrar.
 - **Conversas:** lista com a última mensagem, contador de não lidas e quem está
   digitando, ordenada pela atividade mais recente.
 - **Salas públicas:** diretório com busca, criar sala, ver a sala sem entrar
