@@ -1,6 +1,7 @@
 "use client";
 
-import { TOKEN_COOKIE, getToken } from "@/config/http";
+import { TOKEN_COOKIE, getToken, http } from "@/config/http";
+import axios from "axios";
 import {
   ConfirmSignUpType,
   SignInType,
@@ -13,6 +14,7 @@ import {
 } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { destroyCookie, setCookie } from "nookies";
+import { toast } from "react-toastify";
 import {
   ReactNode,
   createContext,
@@ -32,6 +34,8 @@ type AuthContextType = {
 };
 
 export const AuthContext = createContext({} as AuthContextType);
+
+export const SESSION_EXPIRED = "Sua sessão expirou. Entre novamente.";
 
 const saveToken = (token: string) =>
   setCookie(undefined, TOKEN_COOKIE, token, {
@@ -65,6 +69,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     router.replace("/sign-in");
   }, [router]);
+
+  // Token vencido ou revogado no meio do uso: avisa uma vez e volta ao login.
+  useEffect(() => {
+    const id = http.interceptors.response.use(undefined, (error) => {
+      const url = String(error?.config?.url ?? "");
+      if (
+        axios.isAxiosError(error) &&
+        error.response?.status === 401 &&
+        !url.startsWith("/auth/") &&
+        getToken()
+      ) {
+        toast(SESSION_EXPIRED, { type: "info", toastId: SESSION_EXPIRED });
+        signOut();
+      }
+      return Promise.reject(error);
+    });
+    return () => http.interceptors.response.eject(id);
+  }, [signOut]);
 
   useEffect(() => {
     async function restoreSession() {
